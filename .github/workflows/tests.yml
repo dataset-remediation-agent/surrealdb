@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    container: rust:1.86-bookworm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        shell: bash
+        run: |
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libssl-dev pkg-config cmake clang libclang-dev protobuf-compiler >/dev/null && cargo fetch --locked
+      - name: Build
+        shell: bash
+        run: |
+          CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 RUSTFLAGS='--cfg surrealdb_unstable' cargo test --locked --no-default-features --features storage-mem,scripting,http,jwks --workspace --lib --bins --no-run
+      - name: Run unit tests
+        shell: bash
+        run: |
+          CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 RUSTFLAGS='--cfg surrealdb_unstable' SURREAL_SCRIPTING_MAX_TIME_LIMIT=500 cargo test --locked --no-default-features --features storage-mem,scripting,http,jwks --workspace --lib --bins -- --skip api_integration --skip cli_integration --skip http_integration --skip ws_integration --skip ml_integration --skip graphql_integration --skip database_upgrade
