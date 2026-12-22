@@ -12,7 +12,8 @@ use object_store::memory::InMemory;
 use object_store::parse_url;
 use object_store::path::Path;
 use object_store::ObjectStore;
-use sha1::{Digest, Sha1};
+use sha2::Digest;
+use sha2::Sha256;
 use std::env;
 use std::fs;
 use std::sync::Arc;
@@ -105,12 +106,7 @@ pub async fn del(file: &str) -> Result<(), Error> {
 
 /// Hashes the bytes of a file to a string for the storage of a file.
 pub fn hash(data: &[u8]) -> String {
-	let mut hasher = Sha1::new();
-	hasher.update(data);
-	let result = hasher.finalize();
-	let mut output = hex::encode(result);
-	output.truncate(6);
-	output
+	hex::encode(Sha256::digest(data))
 }
 
 #[cfg(test)]
