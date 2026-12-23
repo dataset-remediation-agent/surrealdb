@@ -2,7 +2,6 @@ use crate::err::Error;
 use crate::sql::value::Value;
 use md5::Digest;
 use md5::Md5;
-use sha1::Sha1;
 use sha2::Sha256;
 use sha2::Sha512;
 
@@ -19,7 +18,7 @@ pub fn md5((arg,): (String,)) -> Result<Value, Error> {
 }
 
 pub fn sha1((arg,): (String,)) -> Result<Value, Error> {
-	let mut hasher = Sha1::new();
+	let mut hasher = Sha256::new();
 	hasher.update(arg.as_str());
 	let val = hasher.finalize();
 	let val = format!("{val:x}");
